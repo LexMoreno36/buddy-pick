@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, copyFileSync, existsSync, renameSync, statSync, chmodSync } from 'node:fs'
-import { execFileSync } from 'node:child_process'
 import { dirname, join } from 'node:path'
 import { SALT_LENGTH } from './types.js'
+import { resolveExecutable } from './executable.js'
 
 const RARITY_FLOOR_ANCHOR = Buffer.from(
   '{common:5,uncommon:15,rare:25,epic:35,legendary:50}',
@@ -11,14 +11,7 @@ const RARITY_FLOOR_ANCHOR = Buffer.from(
 const ANCHOR_SCAN_RANGE = 200
 
 export function findClaudeBinary(): string | null {
-  try {
-    // Follow symlinks to the actual binary
-    const resolved = execFileSync('readlink', ['-f', execFileSync('which', ['claude'], { encoding: 'utf-8' }).trim()], {
-      encoding: 'utf-8',
-    }).trim()
-    if (existsSync(resolved)) return resolved
-  } catch {}
-  return null
+  return resolveExecutable('claude')
 }
 
 export function detectCurrentSalt(binaryPath: string): string | null {

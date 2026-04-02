@@ -1,8 +1,9 @@
-import { spawn, execFileSync, type ChildProcess } from "node:child_process";
+import { spawn, type ChildProcess } from "node:child_process";
 import { writeFileSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface, type Interface } from "node:readline";
+import { resolveExecutable } from "./executable.js";
 
 const HASHER_SCRIPT = `
 const rl = require("readline").createInterface({ input: process.stdin });
@@ -18,11 +19,7 @@ let pendingResolves: ((value: number) => void)[] = [];
 let useFallback = false;
 
 function findBun(): string | null {
-  try {
-    return execFileSync("which", ["bun"], { encoding: "utf-8" }).trim();
-  } catch {
-    return null;
-  }
+  return resolveExecutable("bun");
 }
 
 export async function initHasher(): Promise<boolean> {
